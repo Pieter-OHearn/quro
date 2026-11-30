@@ -134,11 +134,9 @@ const addUtcMonths = (date: Date, delta: number) =>
 
 const toMonthStartUtc = (monthKey: string) => new Date(`${monthKey}-01T00:00:00Z`);
 
-const getPayslipMonthlyAmount = (payslip: Pick<Payslip, 'net' | 'bonus'>) =>
-  payslip.net + (payslip.bonus ?? 0);
-
+// A payslip's net is its take-home pay and already includes any bonus.
 const computeSalaryMetrics = (
-  payslips: readonly Pick<Payslip, 'date' | 'net' | 'bonus' | 'currency'>[],
+  payslips: readonly Pick<Payslip, 'date' | 'net' | 'currency'>[],
   convertToBase: (amount: number, currency: string) => number,
 ) => {
   if (payslips.length === 0) {
@@ -149,8 +147,7 @@ const computeSalaryMetrics = (
     const monthKey = payslip.date.slice(0, 7);
     totals.set(
       monthKey,
-      (totals.get(monthKey) ?? 0) +
-        convertToBase(getPayslipMonthlyAmount(payslip), payslip.currency),
+      (totals.get(monthKey) ?? 0) + convertToBase(payslip.net, payslip.currency),
     );
     return totals;
   }, new Map<string, number>());
@@ -256,7 +253,7 @@ const weightedTxnAmount = (tx: DashboardTransaction): number =>
 
 export function computeDashboardTxnStats(
   transactions: readonly DashboardTransaction[],
-  payslips: readonly Pick<Payslip, 'date' | 'net' | 'bonus' | 'currency'>[],
+  payslips: readonly Pick<Payslip, 'date' | 'net' | 'currency'>[],
   convertToBase: (amount: number, currency: string) => number,
   currentKey = getMonthKey(new Date()),
 ): DashboardTxnStats {

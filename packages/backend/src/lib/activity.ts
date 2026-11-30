@@ -50,7 +50,6 @@ type ActivityRow = { note?: string | null; type: string; amount: unknown; date: 
 type PayslipActivityRow = {
   month: string;
   net: unknown;
-  bonus: unknown;
   date: string;
   currency: string;
 };
@@ -180,11 +179,12 @@ function mapPropertyTxn(
   };
 }
 
+// The take-home pay: a payslip's net already includes any bonus.
 function mapPayslipActivity(row: PayslipActivityRow) {
   return {
     name: `Salary ${row.month}`,
     type: 'income' as const,
-    amount: toNumberOrZero(row.net) + toNumberOrZero(row.bonus),
+    amount: toNumberOrZero(row.net),
     date: row.date,
     category: 'Salary',
     currency: row.currency,

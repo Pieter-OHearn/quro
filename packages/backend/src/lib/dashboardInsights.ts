@@ -43,7 +43,6 @@ export async function loadDashboardInsights(
             month,
             currency: payslips.currency,
             net: sql`sum(${payslips.net})`.mapWith(Number),
-            bonus: sql`sum(coalesce(${payslips.bonus}, 0))`.mapWith(Number),
           })
           .from(payslips)
           .where(

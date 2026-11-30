@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file. The format 
 ### Fixed
 
 - The US dollar exchange rate updates every day again. Yahoo sometimes answers the daily rate request for US dollars under another name for the same pair, and the sync then skipped it, so US dollar totals used a rate several days old and the out-of-date notice showed.
+- The dashboard counts a payslip's bonus once. A payslip's net pay already includes its bonus, but the Salary card, the salary rows in recent transactions and the monthly income added the bonus again.
 
 ## [v1.0.0-rc.7] - 2026-11-03
 
