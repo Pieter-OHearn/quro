@@ -39,7 +39,6 @@ beforeAll(async () => {
 afterAll(async () => {
   await integration.cleanup();
   await useFixtureCurrencyRates('csv-import.integration');
-  invalidateCurrentCurrencyRateCache();
 });
 
 function call(session: AuthSession, method: string, path: string, json?: unknown) {
@@ -670,7 +669,6 @@ describe('budget imports', () => {
       );
     } finally {
       await useFixtureCurrencyRates('csv-import.integration');
-      invalidateCurrentCurrencyRateCache();
     }
   });
 
