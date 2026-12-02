@@ -2,6 +2,7 @@ import { CURRENCY_CODES, toIsoDate } from '@quro/shared';
 import { sql } from 'drizzle-orm';
 import { db } from '../db/client';
 import { currencyRates } from '../db/schema';
+import { invalidateCurrentCurrencyRateCache } from '../lib/currencyRateSync';
 
 // Synthetic rates to EUR that integration tests compute their expected totals from.
 export const FIXTURE_RATES_TO_EUR = {
@@ -16,7 +17,9 @@ export const FIXTURE_RATES_TO_EUR = {
 
 // Writes the fixture rates, dated today, over whatever the test database already holds (demo seed
 // rates, provider rates from a smoke run or another suite), so expected totals never depend on
-// which file or process wrote the table first.
+// which file or process wrote the table first. It then drops this process's cached current rates,
+// as a provider sync does: bun runs every file in one process, and an earlier file may have cached
+// an empty or different table for up to a minute.
 export async function useFixtureCurrencyRates(provider: string): Promise<void> {
   const updatedAt = new Date();
   const sourceDate = toIsoDate(updatedAt);
@@ -41,4 +44,5 @@ export async function useFixtureCurrencyRates(provider: string): Promise<void> {
         updatedAt: sql`excluded.updated_at`,
       },
     });
+  invalidateCurrentCurrencyRateCache();
 }
