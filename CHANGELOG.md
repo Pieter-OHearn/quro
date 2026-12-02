@@ -2,7 +2,9 @@
 
 All notable changes to this project will be documented in this file. The format roughly follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses [Semantic Versioning](https://semver.org/) for release numbers.
 
-## [Unreleased]
+## [v1.0.0-rc.8] - 2026-12-02
+
+Quro 1.0.0-rc.8 opens Exposure on an Overview that counts your savings and property beside your holdings, counts a payslip's bonus once on the dashboard, keeps the US dollar rate current and lets Safari and Firefox on a computer pick a goal's months. It has no migration, so going back to 1.0.0-rc.7 needs only the older images; the [upgrade notes](docs/upgrade.md#upgrade-from-100-rc7-to-100-rc8) list the figures that move and the API changes.
 
 ### Added
 
@@ -13,11 +15,18 @@ All notable changes to this project will be documented in this file. The format 
 - `GET /api/exposure` adds `household`, the Overview, beside `view`, and its facts document moves to schema version 2 with `inputs.savingsAccounts`, `inputs.properties`, `householdWarnings` and `exposure.household.*` facts. Nothing existing changes shape.
 - On the Brokerage view of Exposure, the Mix by group card says that Cash means cash funds in your brokerage, not savings accounts.
 - Exposure says "your brokerage" where it said "your investments", because the Investments page also holds your property.
+- `GET /api/dashboard/insights` no longer sends `bonus` in `salaryMonths`: a payslip's `net` already includes it.
+- The optional statement import service runs on Python 3.12.16 with pypdf 7.
 
 ### Fixed
 
 - The US dollar exchange rate updates every day again. Yahoo sometimes answers the daily rate request for US dollars under another name for the same pair, and the sync then skipped it, so US dollar totals used a rate several days old and the out-of-date notice showed.
 - The dashboard counts a payslip's bonus once. A payslip's net pay already includes its bonus, but the Salary card, the salary rows in recent transactions and the monthly income added the bonus again.
+- A goal's start and end months can be entered in Safari and Firefox on a computer. Those browsers have no month field and show a text box, which rewrote each keystroke; the goal form now offers a month and a year select there.
+
+### Security
+
+- Updated dependencies for published advisories: hono, @hono/node-server and react-router in the images, and cross-spawn and minimatch in the build tools.
 
 ## [v1.0.0-rc.7] - 2026-11-03
 
