@@ -73,7 +73,6 @@ async function addHolding(session: AuthSession, spec: HoldingSpec): Promise<numb
 beforeAll(async () => {
   await integration.cleanup();
   await useFixtureCurrencyRates('exposure-integration-fixture');
-  invalidateCurrentCurrencyRateCache();
 });
 afterAll(async () => {
   await integration.cleanup();
@@ -195,7 +194,6 @@ describe('exposure report', () => {
       expect(facts.warnings).toContainEqual({ code: 'fx_rate_missing', subject: 'fx:CHF' });
     } finally {
       await useFixtureCurrencyRates('exposure-integration-fixture');
-      invalidateCurrentCurrencyRateCache();
     }
   });
 
@@ -213,7 +211,6 @@ describe('exposure report', () => {
       expect(facts.inputs.fxRates[0]).toMatchObject({ currency: 'USD', stale: true });
     } finally {
       await useFixtureCurrencyRates('exposure-integration-fixture');
-      invalidateCurrentCurrencyRateCache();
     }
   });
 

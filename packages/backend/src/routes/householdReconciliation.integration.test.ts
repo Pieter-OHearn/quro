@@ -13,7 +13,6 @@ import {
 import { db } from '../db/client';
 import { holdings, netWorthSnapshots } from '../db/schema';
 import { upsertCurrentNetWorthSnapshot } from '../lib/netWorth';
-import { invalidateCurrentCurrencyRateCache } from '../lib/currencyRateSync';
 import { FIXTURE_RATES_TO_EUR, useFixtureCurrencyRates } from '../test/currencyRates';
 import { createIntegrationHelpers, insertPartnerLink, type AuthSession } from '../test/integration';
 
@@ -72,7 +71,6 @@ const PARTNER_BASELINE: Components = {
 beforeAll(async () => {
   await integration.cleanup();
   await useFixtureCurrencyRates('household-reconciliation');
-  invalidateCurrentCurrencyRateCache();
 });
 afterAll(() => integration.cleanup());
 
