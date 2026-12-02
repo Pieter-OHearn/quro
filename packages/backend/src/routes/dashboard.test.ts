@@ -161,6 +161,33 @@ describe('dashboard debt integration helpers', () => {
     expect(history.at(-1)?.totalValue).toBe(500);
   });
 
+  test('maps a payslip into dashboard activity at its net, which already includes the bonus', () => {
+    const activity = buildActivityList(
+      [{ month: '2026-03', date: '2026-03-25', net: '2300', bonus: '200', currency: 'EUR' }] as any,
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      [],
+      new Map(),
+      new Map(),
+      new Map(),
+      new Map(),
+      new Map(),
+      new Map(),
+    );
+
+    expect(activity[0]).toMatchObject({
+      name: 'Salary 2026-03',
+      type: 'income',
+      amount: 2300,
+      category: 'Salary',
+      currency: 'EUR',
+    });
+  });
+
   test('maps debt payments into dashboard activity as debt expenses', () => {
     const activity = buildActivityList(
       [],

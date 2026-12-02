@@ -174,10 +174,10 @@ test('insights aggregate only the owner, keep currencies and a salary window anc
   expect(data).toEqual({
     latestPayslip: { date: '2025-03-28', gross: 6000, currency: 'GBP' },
     salaryMonths: [
-      { date: '2024-03-01', net: 3000, bonus: 100, currency: 'EUR' },
-      { date: '2024-03-01', net: 500, bonus: 50, currency: 'GBP' },
-      { date: '2024-06-01', net: 3300, bonus: 0, currency: 'EUR' },
-      { date: '2025-03-01', net: 4000, bonus: 500, currency: 'GBP' },
+      { date: '2024-03-01', net: 3000, currency: 'EUR' },
+      { date: '2024-03-01', net: 500, currency: 'GBP' },
+      { date: '2024-06-01', net: 3300, currency: 'EUR' },
+      { date: '2025-03-01', net: 4000, currency: 'GBP' },
     ],
     // The habits cover Jan 2023, Jan and Feb 2025, Dec 2025 and Jan 2026: the Dec 2024 buy, the
     // sell, and the outsider's buy and habit are not counted.

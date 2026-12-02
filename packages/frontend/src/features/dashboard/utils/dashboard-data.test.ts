@@ -173,7 +173,8 @@ test('computes dashboard stats from normalized mixed-currency activity and paysl
   expect(stats.totalExpenses).toBeCloseTo(29.5, 10);
   expect(stats.totalSavingsDeposited).toBeCloseTo(46.1, 10);
   expect(stats.monthlyCategoryChange('Savings')).toBeCloseTo(46.1, 10);
-  expect(stats.monthlySalaryValue).toBeCloseTo((2300 + 200) * 1.18, 10);
+  // The net of 2300 already includes the bonus of 200, so the bonus is not added again.
+  expect(stats.monthlySalaryValue).toBeCloseTo(2300 * 1.18, 10);
   expect(stats.salaryTrendChange).toBe(0);
 });
 
@@ -227,26 +228,26 @@ test('halves joint transactions in monthly stats but keeps full display amounts'
   expect(stats.monthlyCategoryChange('Savings')).toBe(500 / 2 + 200);
 });
 
-test('compact salary months preserve the exact baseline month and mixed-currency bonus totals', () => {
+test('compact salary months preserve the exact baseline month and mixed-currency totals', () => {
   const payslips = [
-    { date: '2024-02-01', net: 90000, bonus: 0, currency: 'EUR' },
-    { date: '2024-03-01', net: 1000, bonus: 100, currency: 'EUR' },
-    { date: '2024-03-31', net: 2000, bonus: 0, currency: 'EUR' },
-    { date: '2024-03-31', net: 500, bonus: 50, currency: 'GBP' },
-    { date: '2024-06-01', net: 3300, bonus: null, currency: 'EUR' },
-    { date: '2025-03-28', net: 4000, bonus: 500, currency: 'GBP' },
+    { date: '2024-02-01', net: 90000, currency: 'EUR' },
+    { date: '2024-03-01', net: 1000, currency: 'EUR' },
+    { date: '2024-03-31', net: 2000, currency: 'EUR' },
+    { date: '2024-03-31', net: 500, currency: 'GBP' },
+    { date: '2024-06-01', net: 3300, currency: 'EUR' },
+    { date: '2025-03-28', net: 4000, currency: 'GBP' },
   ] as const;
   const compact = [
-    { date: '2024-03-01', net: 3000, bonus: 100, currency: 'EUR' },
-    { date: '2024-03-01', net: 500, bonus: 50, currency: 'GBP' },
-    { date: '2024-06-01', net: 3300, bonus: 0, currency: 'EUR' },
-    { date: '2025-03-01', net: 4000, bonus: 500, currency: 'GBP' },
+    { date: '2024-03-01', net: 3000, currency: 'EUR' },
+    { date: '2024-03-01', net: 500, currency: 'GBP' },
+    { date: '2024-06-01', net: 3300, currency: 'EUR' },
+    { date: '2025-03-01', net: 4000, currency: 'GBP' },
   ] as const;
   const convert = createConvertToBase('EUR');
   const before = computeDashboardTxnStats([], payslips, convert);
   const after = computeDashboardTxnStats([], compact, convert);
-  expect(after.monthlySalaryValue).toBeCloseTo(4500 * 1.18);
-  expect(after.salaryTrendChange).toBeCloseTo(4500 * 1.18 - (3100 + 550 * 1.18));
+  expect(after.monthlySalaryValue).toBeCloseTo(4000 * 1.18);
+  expect(after.salaryTrendChange).toBeCloseTo(4000 * 1.18 - (3000 + 500 * 1.18));
   expect(after.monthlySalaryValue).toBe(before.monthlySalaryValue);
   expect(after.salaryTrendChange).toBe(before.salaryTrendChange);
 });
@@ -255,12 +256,12 @@ test('compact salary months keep the earliest available baseline inside an incom
   const stats = computeDashboardTxnStats(
     [],
     [
-      { date: '2024-06-01', net: 2000, bonus: 100, currency: 'EUR' },
-      { date: '2024-10-01', net: 9000, bonus: 0, currency: 'EUR' },
-      { date: '2025-03-01', net: 3000, bonus: 50, currency: 'EUR' },
+      { date: '2024-06-01', net: 2000, currency: 'EUR' },
+      { date: '2024-10-01', net: 9000, currency: 'EUR' },
+      { date: '2025-03-01', net: 3000, currency: 'EUR' },
     ],
     createConvertToBase('EUR'),
   );
-  expect(stats.monthlySalaryValue).toBe(3050);
-  expect(stats.salaryTrendChange).toBe(950);
+  expect(stats.monthlySalaryValue).toBe(3000);
+  expect(stats.salaryTrendChange).toBe(1000);
 });
