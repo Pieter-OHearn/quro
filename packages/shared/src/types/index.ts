@@ -1056,7 +1056,8 @@ export type CurrencyRate = {
 /** Compact inputs for dashboard salary metrics and current-year investing goals. */
 export type DashboardInsights = {
   latestPayslip: Pick<Payslip, 'date' | 'gross' | 'currency'> | null;
-  salaryMonths: Pick<Payslip, 'date' | 'net' | 'bonus' | 'currency'>[];
+  /** Take-home pay per month and currency; a payslip's net already includes its bonus. */
+  salaryMonths: Pick<Payslip, 'date' | 'net' | 'currency'>[];
   /** Buys per month and currency over the months of the user's invest habits. */
   investHabitBuys: InvestHabitBuyTotal[];
 };
