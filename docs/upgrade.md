@@ -168,7 +168,7 @@ Needs no settings and no database.
 
 ```json
 {
-  "version": "v1.0.0-rc.7",
+  "version": "v1.0.0-rc.8",
   "revision": "<commit the image was built from>",
   "migrations": { "latest": "0047_holding_dividend_amount", "count": 48 },
   "runtime": { "bun": "1.4.4", "platform": "linux", "arch": "arm64" }
@@ -281,6 +281,26 @@ Read-only checks of everything an install depends on. The report has `status` (`
 ## Upgrade notes
 
 Each release that needs action from operators, or changes an interface scripts rely on, adds a section here. Read every section between your version and the target before you start.
+
+### Upgrade from 1.0.0-rc.7 to 1.0.0-rc.8
+
+1.0.0-rc.8 has no migration. With the new image, `quro migrate --status` in step 3 of the general procedure exits 0 with `Status: current.`, and going back to 1.0.0-rc.7 is a [schema-compatible rollback](#schema-compatible-rollback): pin the older images again.
+
+What the operator does: nothing beyond the general procedure.
+
+#### Figures that move
+
+What the operator does: nothing. These are corrections a user may notice after the upgrade.
+
+- The dashboard counts a payslip's bonus once. The Salary card, the salary rows in recent transactions and the monthly income added a payslip's bonus to its net pay, which already includes it, so they drop by the bonus in months that had one.
+- US dollar totals use the newest daily rate again. Until the next scheduled rate sync after the upgrade, they may still use the older rate the sync last stored, with the out-of-date notice.
+
+#### API changes
+
+What the operator does: nothing, unless a script or client of your own calls these endpoints.
+
+- `GET /api/dashboard/insights` no longer sends `bonus` in each `salaryMonths` entry; `net` already includes it.
+- `GET /api/exposure` adds `household`, the Overview, beside `view`. Its facts document moves to schema version 2 with `inputs.savingsAccounts`, `inputs.properties`, `householdWarnings` and `exposure.household.*` facts. Nothing existing changes shape.
 
 ### Upgrade from 1.0.0-rc.6 to 1.0.0-rc.7
 
