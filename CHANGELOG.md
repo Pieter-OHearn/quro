@@ -2,15 +2,23 @@
 
 All notable changes to this project will be documented in this file. The format roughly follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses [Semantic Versioning](https://semver.org/) for release numbers.
 
-## [Unreleased]
+## [v1.0.0-rc.9] - 2026-12-22
+
+Quro 1.0.0-rc.9 lets you record when you bought a property, so the portfolio and net worth histories stop showing it before you owned it. It has one migration, so going back to 1.0.0-rc.8 means restoring the backup taken before the upgrade; see the [upgrade notes](docs/upgrade.md#upgrade-from-100-rc8-to-100-rc9).
 
 ### Added
 
-- A property has an optional purchase date, set when you add or update it.
+- A property has an optional purchase date, set when you add or update it. The properties API sends and accepts it as `purchaseDate`.
 
 ### Fixed
 
 - The portfolio and net worth histories no longer show a property's equity before you bought it, once you set its purchase date. Properties without one look as before.
+
+### Security
+
+- Updated dependencies for published advisories: vite, semver and minimatch in the build tools.
+- The images are rebuilt on current packages, which clears critical findings a scan reports against the 1.0.0-rc.8 images.
+- A medium Pillow advisory with no released fix (CVE-2026-137940, in `ImageMath`, which the optional statement import service does not use) is accepted until 2027-01-08.
 
 ## [v1.0.0-rc.8] - 2026-12-02
 

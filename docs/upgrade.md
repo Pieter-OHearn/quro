@@ -168,9 +168,9 @@ Needs no settings and no database.
 
 ```json
 {
-  "version": "v1.0.0-rc.8",
+  "version": "v1.0.0-rc.9",
   "revision": "<commit the image was built from>",
-  "migrations": { "latest": "0047_holding_dividend_amount", "count": 48 },
+  "migrations": { "latest": "0048_property_purchase_date", "count": 49 },
   "runtime": { "bun": "1.4.4", "platform": "linux", "arch": "arm64" }
 }
 ```
@@ -281,6 +281,22 @@ Read-only checks of everything an install depends on. The report has `status` (`
 ## Upgrade notes
 
 Each release that needs action from operators, or changes an interface scripts rely on, adds a section here. Read every section between your version and the target before you start.
+
+### Upgrade from 1.0.0-rc.8 to 1.0.0-rc.9
+
+1.0.0-rc.9 adds an optional purchase date to properties. Migration `0048_property_purchase_date` adds `properties.purchase_date`, empty for every existing property. No existing row changes, and no figure moves until you set a date.
+
+What the operator does: take the backup of the general procedure first. 1.0.0-rc.8 refuses to run against the migrated database (`Status: ahead.`), so going back means [restoring that backup](#restore-the-snapshot-taken-before-the-upgrade).
+
+#### Purchase dates
+
+What the operator does: nothing is required. To remove a property from the histories before you owned it, open it on the Investments page, choose edit and set its purchase date. The stored month ends before that date are then rebuilt from the ledgers.
+
+#### API changes
+
+What the operator does: nothing, unless a script or client of your own calls these endpoints.
+
+- Properties carry `purchaseDate` (`YYYY-MM-DD` or `null`), and the create and update endpoints accept it. A date more than a day ahead is refused with `400`.
 
 ### Upgrade from 1.0.0-rc.7 to 1.0.0-rc.8
 
