@@ -10,6 +10,7 @@ const property: Property = {
   address: '8 Sample Court',
   propertyType: 'Buy-to-Let',
   purchasePrice: 210000,
+  purchaseDate: null,
   currentValue: 178000,
   mortgageId: 2,
   monthlyRent: 950,
@@ -24,15 +25,24 @@ const property: Property = {
 
 test('an update sends only the fields the property form edits', () => {
   // The read-only and server-derived fields of the row are never sent back.
-  expect(propertyUpdate(property, 178000, 975, true)).toEqual({
+  const edit = { value: 178000, rent: 975, isJoint: true, purchaseDate: null };
+  expect(propertyUpdate(property, edit)).toEqual({
     id: 7,
     monthlyRent: 975,
     isJoint: true,
   });
-  expect(propertyUpdate(property, 180000, 950, false)).toEqual({
+  expect(
+    propertyUpdate(property, {
+      value: 180000,
+      rent: 950,
+      isJoint: false,
+      purchaseDate: '2026-03-15',
+    }),
+  ).toEqual({
     id: 7,
     monthlyRent: 950,
     isJoint: false,
     currentValue: 180000,
+    purchaseDate: '2026-03-15',
   });
 });

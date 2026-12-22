@@ -1,10 +1,18 @@
 import { displayLabelOptions } from '@/lib/displayLabels';
 import { useState } from 'react';
 import { CURRENCY_CODES, type CurrencyCode, useCurrency } from '@/lib/CurrencyContext';
-import { Change, Modal, ModalFooter, FormField, SelectInput, TextInput } from '@/components/ui';
+import {
+  Change,
+  DateInput,
+  Modal,
+  ModalFooter,
+  FormField,
+  SelectInput,
+  TextInput,
+} from '@/components/ui';
 import { PreviewPanel, PreviewRow } from '@/components/finance/PreviewPanel';
 import { JointToggleField } from '@/features/partner';
-import { DEFAULT_EMOJI, TEXT_FIELD_LIMITS } from '@quro/shared';
+import { DEFAULT_EMOJI, TEXT_FIELD_LIMITS, todayIsoDate } from '@quro/shared';
 import type { NewProperty } from '../types';
 
 const PROPERTY_TYPES = [
@@ -53,6 +61,7 @@ type PropertyFormState = {
   propertyType: string;
   currency: CurrencyCode;
   purchasePrice: string;
+  purchaseDate: string;
   currentValue: string;
   monthlyRent: string;
   isJoint: boolean;
@@ -133,6 +142,14 @@ function PropertyValueFields({ form, errors, onSet }: PropertyFormFieldsProps) {
           />
         </FormField>
       </div>
+      <FormField label="Purchase date" error={errors.purchaseDate}>
+        <DateInput
+          value={form.purchaseDate}
+          error={Boolean(errors.purchaseDate)}
+          max={todayIsoDate()}
+          onChange={(value) => onSet('purchaseDate', value)}
+        />
+      </FormField>
       <FormField label="Monthly rent">
         <TextInput
           type="number"
@@ -169,6 +186,7 @@ function validatePropertyForm(
   if (!form.address.trim()) errs.address = 'Required';
   if (!form.purchasePrice || parsed.purchasePrice <= 0) errs.purchasePrice = 'Required';
   if (!form.currentValue || parsed.currentValue <= 0) errs.currentValue = 'Required';
+  if (form.purchaseDate > todayIsoDate()) errs.purchaseDate = 'Cannot be in the future';
   return errs;
 }
 
@@ -179,6 +197,7 @@ function useAddPropertyForm() {
     propertyType: 'Buy-to-Let',
     currency: 'EUR' as CurrencyCode,
     purchasePrice: '',
+    purchaseDate: '',
     currentValue: '',
     monthlyRent: '',
     isJoint: false,
@@ -221,6 +240,7 @@ export function AddPropertyModal({ onClose, onSave }: AddPropertyModalProps) {
       propertyType: form.propertyType,
       currency: form.currency,
       purchasePrice: parsed.purchasePrice,
+      purchaseDate: form.purchaseDate || null,
       currentValue: parsed.currentValue,
       mortgageId: null,
       monthlyRent: parsed.monthlyRent,

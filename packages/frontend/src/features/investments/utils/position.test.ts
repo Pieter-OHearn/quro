@@ -2,7 +2,12 @@
 
 import { expect, test } from 'bun:test';
 import type { HoldingTransaction, Property } from '@quro/shared';
-import { computePositions, getPropertyOwnershipShare, isInvestmentProperty } from './position';
+import {
+  computePositions,
+  getPropertyOwnershipShare,
+  isInvestmentProperty,
+  propertyEquityAt,
+} from './position';
 
 const property = (isJoint: boolean): Property => ({ isJoint }) as Property;
 
@@ -12,6 +17,22 @@ test('uses a half share for joint properties', () => {
 
 test('uses the full share for individually owned properties', () => {
   expect(getPropertyOwnershipShare(property(false))).toBe(1);
+});
+
+test('a property has no equity before its purchase date', () => {
+  const home = {
+    purchasePrice: 200_000,
+    currentValue: 210_000,
+    purchaseDate: '2026-03-15',
+    debt: 0,
+    isJoint: false,
+  } as Property;
+  const equityOn = (date: string) => propertyEquityAt(home, [], [], undefined, Date.parse(date));
+  expect(equityOn('2026-03-14')).toBe(0);
+  expect(equityOn('2026-03-15')).toBe(210_000);
+  expect(
+    propertyEquityAt({ ...home, purchaseDate: null }, [], [], undefined, Date.parse('2020-01-01')),
+  ).toBe(210_000);
 });
 
 // `value` is a buy's or sell's price per share, or the amount a dividend paid.

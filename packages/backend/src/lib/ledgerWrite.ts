@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, inArray } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, lt } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { HTTP_STATUS } from '../constants/http';
 import type { DbTransaction } from '../db/client';
@@ -45,6 +45,30 @@ export async function withLedgerWrite(
       and(
         inArray(netWorthSnapshots.userId, userIds),
         gte(netWorthSnapshots.snapshotDate, monthStart(date)),
+      ),
+    );
+}
+
+/**
+ * A property's purchase date changed. Stored month ends between the two dates counted it wrongly,
+ * so they are dropped and rebuilt from the ledgers. No date means owned from the start.
+ */
+export async function withOwnershipChange(
+  tx: DbTransaction,
+  entity: LedgerEntity | LedgerParent,
+  previous: string | null,
+  next: string | null,
+): Promise<void> {
+  if (previous === next) return;
+  const [from, to] =
+    previous !== null && next !== null ? [previous, next].sort() : [null, previous ?? next];
+  await tx
+    .delete(netWorthSnapshots)
+    .where(
+      and(
+        inArray(netWorthSnapshots.userId, await affectedUsers(tx, entity)),
+        from === null ? undefined : gte(netWorthSnapshots.snapshotDate, from),
+        lt(netWorthSnapshots.snapshotDate, to!),
       ),
     );
 }

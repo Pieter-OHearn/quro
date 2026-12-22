@@ -364,6 +364,10 @@ counted as 3,000.01 for each partner).
   point by its latest valuation by then (its purchase price before the first, its current value
   when none is in effect yet), and its debt by its mortgage's balance plus the principal the mortgage's
   repayments applied after that point (less what a zero balance absorbed).
+- **A purchase date bounds a property's history.** Before it, the net worth and portfolio
+  histories count neither the property's value nor its debt. A property without one counts at
+  every point. Changing the date drops the stored month ends between the old and new date, so
+  they are rebuilt from the ledgers.
 - **Totals reconcile.** For each partner, the dashboard allocations, the totals a client derives
   from the list endpoints with the shared rules the pages use, and the same aggregate computed in
   SQL with each row rounded to cents agree to the cent. A stored snapshot's total matches the live

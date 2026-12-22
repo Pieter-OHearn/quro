@@ -1,0 +1,1 @@
+ALTER TABLE "properties" ADD COLUMN "purchase_date" date;

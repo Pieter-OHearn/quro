@@ -1,5 +1,5 @@
 import type { Holding, Property } from '@quro/shared';
-import type { InvestmentActions, InvestmentUIState } from '../types';
+import type { InvestmentActions, InvestmentUIState, PropertyEdit } from '../types';
 import {
   useCreateHolding,
   useCreateHoldingTransaction,
@@ -31,12 +31,14 @@ function mutateTransaction<TCreate extends object, TUpdate extends TCreate & { i
 
 // Only the edited fields are sent. An unchanged value is left out, so a value a valuation set is
 // never sent back from a stale copy.
-export function propertyUpdate(existing: Property, value: number, rent: number, isJoint: boolean) {
+export function propertyUpdate(existing: Property, edit: PropertyEdit) {
+  const { value, rent, isJoint, purchaseDate } = edit;
   return {
     id: existing.id,
     monthlyRent: rent,
     isJoint,
     ...(value === existing.currentValue ? {} : { currentValue: value }),
+    ...(purchaseDate === existing.purchaseDate ? {} : { purchaseDate }),
   };
 }
 
@@ -99,9 +101,9 @@ export function useInvestmentActions(
     handleAddHoldingTxn: (transaction) =>
       mutateTransaction(transaction, updateHoldingTxn.mutate, createHoldingTxn.mutate),
     handleDeleteHoldingTxn: (id: number) => deleteHoldingTxn.mutate(id),
-    handleUpdateProperty: (id: number, value: number, rent: number, isJoint: boolean) => {
+    handleUpdateProperty: (id: number, edit: PropertyEdit) => {
       const existing = properties.find((property) => property.id === id);
-      if (existing) updateProperty.mutate(propertyUpdate(existing, value, rent, isJoint));
+      if (existing) updateProperty.mutate(propertyUpdate(existing, edit));
     },
     handleSaveProperty: (property) => {
       createProperty.mutate(property);

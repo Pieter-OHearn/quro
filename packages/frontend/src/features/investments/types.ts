@@ -32,6 +32,14 @@ export type SavePropertyTxnInput = Omit<PropertyTransaction, 'id'> & { id?: numb
 /** A property as a client creates it: the server derives its debt and equity. */
 export type NewProperty = Omit<Property, 'id' | PropertyDerivedField>;
 
+/** What the update property form edits. */
+export type PropertyEdit = {
+  value: number;
+  rent: number;
+  isJoint: boolean;
+  purchaseDate: string | null;
+};
+
 export type InvestmentUIState = {
   tab: Tab;
   editingHolding: Holding | null;
@@ -95,7 +103,7 @@ export type InvestmentActions = {
   handleDeleteHolding: (id: number, mode?: 'preserveTransactions' | 'deleteTransactions') => void;
   handleAddHoldingTxn: (transaction: SaveHoldingTxnInput) => void;
   handleDeleteHoldingTxn: (id: number) => void;
-  handleUpdateProperty: (id: number, value: number, rent: number, isJoint: boolean) => void;
+  handleUpdateProperty: (id: number, edit: PropertyEdit) => void;
   handleSaveProperty: (property: NewProperty) => void;
   handleDeleteProperty: (id: number, mode?: 'preserveTransactions' | 'deleteTransactions') => void;
   handleAddPropertyTxn: (transaction: SavePropertyTxnInput) => void;
@@ -145,7 +153,7 @@ export type PropertyModalsProps = {
   properties: Property[];
   propertyTxns: PropertyTransaction[];
   onCloseUpdateProperty: () => void;
-  onSaveUpdateProperty: (id: number, value: number, rent: number, isJoint: boolean) => void;
+  onSaveUpdateProperty: (id: number, edit: PropertyEdit) => void;
   onDeleteProperty: (id: number, mode?: 'preserveTransactions' | 'deleteTransactions') => void;
   onCloseAddProperty: () => void;
   onSaveAddProperty: (property: NewProperty) => void;

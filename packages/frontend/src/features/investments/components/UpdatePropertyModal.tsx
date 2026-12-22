@@ -4,6 +4,7 @@ import { useCurrency } from '@/lib/CurrencyContext';
 import {
   ArchiveOrDeleteDialog,
   Change,
+  DateInput,
   Modal,
   ModalFooter,
   FormField,
@@ -12,16 +13,17 @@ import {
 } from '@/components/ui';
 import { JointToggleField } from '@/features/partner';
 import { formatFixedInputValue } from '@/lib/utils';
-import type { Property } from '@quro/shared';
+import { todayIsoDate, type Property } from '@quro/shared';
 import { PreviewPanel, PreviewRow } from '@/components/finance/PreviewPanel';
 import type { DeletePropertyMode } from '../hooks/mutations';
+import type { PropertyEdit } from '../types';
 
 type UpdatePropertyModalProps = {
   property: Property;
   /** Whether a valuation sets the value: it is then changed by recording another valuation. */
   hasValuation: boolean;
   onClose: () => void;
-  onSave: (id: number, value: number, rent: number, isJoint: boolean) => void;
+  onSave: (id: number, edit: PropertyEdit) => void;
   onDelete?: (id: number, mode?: DeletePropertyMode) => void;
 };
 
@@ -57,6 +59,7 @@ function useUpdatePropertyForm(property: Property) {
   const [value, setValue] = useState(formatFixedInputValue(property.currentValue));
   const [rent, setRent] = useState(formatFixedInputValue(property.monthlyRent));
   const [isJoint, setIsJoint] = useState(property.isJoint);
+  const [purchaseDate, setPurchaseDate] = useState(property.purchaseDate ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const numericValue = parseFloat(value) || 0;
@@ -69,16 +72,23 @@ function useUpdatePropertyForm(property: Property) {
     setErrors((previous) => ({ ...previous, value: '' }));
   }
 
+  function handlePurchaseDateChange(next: string) {
+    setPurchaseDate(next);
+    setErrors((previous) => ({ ...previous, purchaseDate: '' }));
+  }
+
   return {
     value,
     rent,
     isJoint,
+    purchaseDate,
     errors,
     numericValue,
     appreciation,
     appreciationPct,
     setRent,
     setIsJoint,
+    handlePurchaseDateChange,
     setErrors,
     handleValueChange,
   };
@@ -106,7 +116,7 @@ function MortgageBalanceField({ mortgageBalance, currency, fmtNative }: Mortgage
 function buildUpdateSaveHandler(
   form: ReturnType<typeof useUpdatePropertyForm>,
   property: Property,
-  onSave: (id: number, value: number, rent: number, isJoint: boolean) => void,
+  onSave: (id: number, edit: PropertyEdit) => void,
   onClose: () => void,
 ) {
   return () => {
@@ -114,7 +124,16 @@ function buildUpdateSaveHandler(
       form.setErrors({ value: 'Required' });
       return;
     }
-    onSave(property.id, form.numericValue, parseFloat(form.rent) || 0, form.isJoint);
+    if (form.purchaseDate > todayIsoDate()) {
+      form.setErrors({ purchaseDate: 'Cannot be in the future' });
+      return;
+    }
+    onSave(property.id, {
+      value: form.numericValue,
+      rent: parseFloat(form.rent) || 0,
+      isJoint: form.isJoint,
+      purchaseDate: form.purchaseDate || null,
+    });
     onClose();
   };
 }
@@ -198,6 +217,22 @@ function CurrentValueField({ property, hasValuation, form, fmtNative }: CurrentV
   );
 }
 
+function PurchaseDateField({ form }: { form: ReturnType<typeof useUpdatePropertyForm> }) {
+  return (
+    <FormField label="Purchase date" error={form.errors.purchaseDate}>
+      <DateInput
+        value={form.purchaseDate}
+        max={todayIsoDate()}
+        error={Boolean(form.errors.purchaseDate)}
+        onChange={form.handlePurchaseDateChange}
+      />
+      <p className="mt-1 text-caption text-fg-subtle">
+        History leaves this property out before this date.
+      </p>
+    </FormField>
+  );
+}
+
 export function UpdatePropertyModal({
   property,
   hasValuation,
@@ -229,6 +264,7 @@ export function UpdatePropertyModal({
       subtitle={property.address}
       onClose={onClose}
       maxWidth="sm"
+      scrollable
       footer={
         <ModalFooter
           onCancel={onClose}
@@ -249,6 +285,7 @@ export function UpdatePropertyModal({
         currency={property.currency}
         fmtNative={fmtNative}
       />
+      <PurchaseDateField form={form} />
       <FormField label={`Monthly rent (${property.currency})`}>
         <TextInput
           type="number"

@@ -118,6 +118,7 @@ const property = (
   address: `${id} Synthetic Lane`,
   propertyType,
   purchasePrice: currentValue,
+  purchaseDate: null,
   currentValue,
   mortgageId,
   monthlyRent: 0,

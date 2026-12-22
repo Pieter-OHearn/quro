@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. The format roughly follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses [Semantic Versioning](https://semver.org/) for release numbers.
 
+## [Unreleased]
+
+### Added
+
+- A property has an optional purchase date, set when you add or update it.
+
+### Fixed
+
+- The portfolio and net worth histories no longer show a property's equity before you bought it, once you set its purchase date. Properties without one look as before.
+
 ## [v1.0.0-rc.8] - 2026-12-02
 
 Quro 1.0.0-rc.8 opens Exposure on an Overview that counts your savings and property beside your holdings, counts a payslip's bonus once on the dashboard, keeps the US dollar rate current and lets Safari and Firefox on a computer pick a goal's months. It has no migration, so going back to 1.0.0-rc.7 needs only the older images; the [upgrade notes](docs/upgrade.md#upgrade-from-100-rc7-to-100-rc8) list the figures that move and the API changes.

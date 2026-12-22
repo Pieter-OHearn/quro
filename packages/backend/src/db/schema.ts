@@ -604,6 +604,8 @@ export const properties = pgTable(
     address: text('address').notNull(),
     propertyType: text('property_type').notNull(),
     purchasePrice: numericAsNumber('purchase_price', { precision: 19, scale: 2 }).notNull(),
+    // History leaves the property out before this date; null for properties without one.
+    purchaseDate: date('purchase_date', { mode: 'string' }),
     // The latest valuation by date (ties by id) once the property has one; otherwise the value
     // entered with the property.
     currentValue: numericAsNumber('current_value', { precision: 19, scale: 2 }).notNull(),

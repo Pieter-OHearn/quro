@@ -407,6 +407,8 @@ export type Property = {
   address: string;
   propertyType: string;
   purchasePrice: number;
+  /** `YYYY-MM-DD`; history leaves the property out before it. Null when not recorded. */
+  purchaseDate: string | null;
   /** The latest valuation by date, or the entered value while the property has none. */
   currentValue: number;
   mortgageId: number | null;
