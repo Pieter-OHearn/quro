@@ -7,6 +7,8 @@ import {
   evaluateTrivy,
   GITLEAKS_IMAGE,
   incompleteScan,
+  pipAuditArgs,
+  PYTHON_REQUIREMENTS,
   renderMarkdown,
   scannedCommits,
   TRIVY_IMAGE,
@@ -145,6 +147,13 @@ describe('checkExceptions', () => {
     const fields: Record<string, string> = { ...valid };
     delete fields[field];
     expect(checkExceptions(entry(fields), '2026-10-12').errors.join('\n')).toContain(field);
+  });
+
+  test('passes pip-audit only the vulnerability exceptions still in date', () => {
+    const active = checkExceptions(entry(valid), '2026-10-12').activeVulnerabilityIds;
+    expect(pipAuditArgs(active)).toEqual(['-r', PYTHON_REQUIREMENTS, '--ignore-vuln', 'CVE-1']);
+    const lapsed = checkExceptions(entry(valid), '2026-11-30').activeVulnerabilityIds;
+    expect(pipAuditArgs(lapsed)).toEqual(['-r', PYTHON_REQUIREMENTS]);
   });
 
   test('refuses an expiry more than 90 days ahead or not a date', () => {

@@ -3,6 +3,7 @@ import {
   householdShare,
   isInvestmentPropertyType,
   propertyEquity,
+  isPropertyOwnedAt,
   toUtcTimestamp,
   type HoldingPosition,
   type HoldingTransaction,
@@ -78,8 +79,9 @@ export function groupMortgageRepayments(
 /**
  * A property's equity in its own currency as of `cutoff` (records dated at or before it count),
  * as net worth weights it: the value then (its latest valuation by then, the purchase price
- * before its first, or the current value when none is in effect yet) less its linked mortgage's balance
- * then (the server's current debt plus the principal repaid after the cutoff).
+ * before its first, or the current value when none is in effect yet) less its linked mortgage's
+ * balance then (the server's current debt plus the principal repaid after the cutoff). It is 0
+ * before the property's purchase date.
  */
 export function propertyEquityAt(
   property: Property,
@@ -88,6 +90,7 @@ export function propertyEquityAt(
   linkedMortgage: Mortgage | undefined,
   cutoff: number,
 ): number {
+  if (!isPropertyOwnedAt(property.purchaseDate, cutoff)) return 0;
   // A valuation counts from its date: one dated after today sets nothing yet.
   const now = Date.now();
   const ownValuations = valuations.filter(

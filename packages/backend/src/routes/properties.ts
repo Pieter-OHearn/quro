@@ -25,6 +25,7 @@ import {
   lockCheckedLedgerRow,
   lockLedgerParents,
   withLedgerWrite,
+  withOwnershipChange,
 } from '../lib/ledgerWrite';
 import { assertJointAllowed, ownedOrJointPredicate } from '../lib/partner';
 import {
@@ -50,6 +51,8 @@ import {
   rejectUnknownFields,
 } from '../lib/requestValidation';
 
+const MS_PER_DAY = 86_400_000;
+
 const app = new Hono();
 
 const VALUE_FROM_VALUATIONS =
@@ -59,6 +62,7 @@ const PROPERTY_FIELDS = [
   'address',
   'propertyType',
   'purchasePrice',
+  'purchaseDate',
   'currentValue',
   'mortgageId',
   'monthlyRent',
@@ -73,6 +77,7 @@ type PropertyPayload = {
   address: string;
   propertyType: string;
   purchasePrice: number;
+  purchaseDate: string | null;
   currentValue: number;
   mortgageId: number | null;
   monthlyRent: number;
@@ -81,7 +86,10 @@ type PropertyPayload = {
   isJoint: boolean;
 };
 
-type PropertyCreateRequiredPayload = Omit<PropertyPayload, 'mortgageId' | 'emoji' | 'isJoint'>;
+type PropertyCreateRequiredPayload = Omit<
+  PropertyPayload,
+  'purchaseDate' | 'mortgageId' | 'emoji' | 'isJoint'
+>;
 
 // A property's ledger records what happens to the asset; repayments and rate changes belong to
 // the mortgage's ledger.
@@ -95,6 +103,16 @@ function parsePropertyTransactionTypeField(value: unknown): ParseResult<Property
     : err('Invalid property transaction type');
 }
 
+// A day of slack: a browser east of the server is already on tomorrow's date.
+function parsePurchaseDateField(value: unknown): ParseResult<string | null> {
+  if (value == null || value === '') return ok(null);
+  const parsed = parseDateField(value, 'Purchase date must be a valid ISO date');
+  if (!parsed.ok) return parsed;
+  return Date.parse(parsed.value) > Date.now() + MS_PER_DAY
+    ? err('Purchase date cannot be in the future')
+    : parsed;
+}
+
 const propertyParsers: FieldParsers<PropertyPayload> = {
   address: (value) => parseTextField(value, 'Property address is required'),
   propertyType: (value) => parseTextField(value, 'Property type is required'),
@@ -105,6 +123,7 @@ const propertyParsers: FieldParsers<PropertyPayload> = {
       min: Number.MIN_VALUE,
       localized: true,
     }),
+  purchaseDate: parsePurchaseDateField,
   currentValue: (value) =>
     parseMoneyField(value, {
       field: 'currentValue',
@@ -158,6 +177,8 @@ function parsePropertyCreate(body: unknown): ParseResult<PropertyPayload> {
   if (!strictCheck.ok) return strictCheck;
   const required = parseRequiredFields(body, propertyCreateRequiredParsers);
   if (!required.ok) return required;
+  const purchaseDate = propertyParsers.purchaseDate(body.purchaseDate);
+  if (!purchaseDate.ok) return purchaseDate;
   const mortgageId = propertyParsers.mortgageId(body.mortgageId);
   if (!mortgageId.ok) return mortgageId;
   const emoji = propertyParsers.emoji(body.emoji);
@@ -167,6 +188,7 @@ function parsePropertyCreate(body: unknown): ParseResult<PropertyPayload> {
 
   return ok({
     ...required.value,
+    purchaseDate: purchaseDate.value,
     mortgageId: mortgageId.value,
     emoji: emoji.value,
     isJoint: isJoint.value,
@@ -237,6 +259,7 @@ function toPropertyInsertValues(
     address: payload.address,
     propertyType: payload.propertyType,
     purchasePrice: payload.purchasePrice,
+    purchaseDate: payload.purchaseDate,
     currentValue: payload.currentValue,
     mortgageId: payload.mortgageId,
     monthlyRent: payload.monthlyRent,
@@ -253,6 +276,7 @@ function toPropertyUpdateValues(
     address: payload.address,
     propertyType: payload.propertyType,
     purchasePrice: payload.purchasePrice,
+    purchaseDate: payload.purchaseDate,
     currentValue: payload.currentValue,
     mortgageId: payload.mortgageId,
     monthlyRent: payload.monthlyRent,
@@ -543,6 +567,15 @@ app.patch('/properties/:id', async (c) => {
           error: VALUE_FROM_VALUATIONS,
           status: HTTP_STATUS.BAD_REQUEST,
         });
+      }
+      // Before the update, so a property that stops being joint still counts its partner.
+      if (locked && updates.purchaseDate !== undefined) {
+        await withOwnershipChange(
+          tx,
+          { table: properties, id, partnerId, actorId: user.id },
+          locked.purchaseDate as string | null,
+          updates.purchaseDate,
+        );
       }
       const [updated] = await tx
         .update(properties)

@@ -15,6 +15,7 @@ import {
   type NetWorthRange,
   type NetWorthYearStart,
   type PensionTransactionType,
+  isPropertyOwnedAt,
 } from '@quro/shared';
 import { and, desc, eq, getTableColumns, gte, lt, min, sql, type SQL } from 'drizzle-orm';
 import { db } from '../db/client';
@@ -102,6 +103,7 @@ type HoldingTransactionRow = {
 type PropertyRow = {
   id: number;
   purchasePrice: unknown;
+  purchaseDate: string | null;
   currentValue: unknown;
   mortgageId: number | null;
   currency: string;
@@ -823,6 +825,7 @@ function computePropertyEquityAtCutoff(
   return sumMoney(
     userProperties.map((property) => {
       if (isArchivedAtCutoff(property, cutoff)) return 0;
+      if (!isPropertyOwnedAt(property.purchaseDate, cutoff)) return 0;
       const valuations = valuationsByPropertyId.get(property.id) ?? [];
       const propertyValue = resolvePropertyValueAtCutoff(property, valuations, cutoff);
       const mortgageBalance = getPropertyDebt(property, mortgageBalanceById);

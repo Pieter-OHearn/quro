@@ -67,7 +67,7 @@ const INLINE_OWNER_PREDICATES: Inventory = {
   'lib/dashboardInsights.ts': { goals: 1, holdingTransactions: 1, payslips: 2 },
   'lib/exposure.ts': { exposureSettings: 2, holdingTransactions: 1, holdings: 1 },
   'lib/holdingPriceSync.ts': { holdings: 3 },
-  'lib/ledgerWrite.ts': { netWorthSnapshots: 1 },
+  'lib/ledgerWrite.ts': { netWorthSnapshots: 2 },
   'lib/netWorth.ts': { debts: 1, holdingTransactions: 1, holdings: 1, pensionPots: 1 },
   'lib/netWorthHistory.ts': {
     debtPayments: 3,

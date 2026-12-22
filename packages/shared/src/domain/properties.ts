@@ -18,6 +18,17 @@ export function isInvestmentPropertyType(propertyType: string | null | undefined
   );
 }
 
+/**
+ * Whether a property was owned at `cutoff` (epoch milliseconds): from its purchase date on, and at
+ * any time while it has none. History counts neither its value nor its debt before then.
+ */
+export function isPropertyOwnedAt(
+  purchaseDate: string | null | undefined,
+  cutoff: number,
+): boolean {
+  return !purchaseDate || Date.parse(purchaseDate) <= cutoff;
+}
+
 /** The debt a property carries: its linked mortgage while that mortgage is active, otherwise none. */
 export type PropertyDebtSource = { outstandingBalance: number; isJoint: boolean };
 
