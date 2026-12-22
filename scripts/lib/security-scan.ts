@@ -4,6 +4,7 @@
 //   bun scripts/lib/security-scan.ts image <image>          Trivy: vulnerabilities and secrets in an image
 //   bun scripts/lib/security-scan.ts config                 Trivy: misconfigured Dockerfiles
 //   bun scripts/lib/security-scan.ts secrets [<rev-range>]  gitleaks: secrets in commits (default: all refs)
+//   bun scripts/lib/security-scan.ts python                 pip-audit: the parser's requirements
 //   bun scripts/lib/security-scan.ts exceptions [--strict]  check security-exceptions.yaml
 //
 // The gate fails on a critical vulnerability or misconfiguration, on any secret, and on an
@@ -211,7 +212,12 @@ function isoDate(value: unknown): string | undefined {
   return Number.isNaN(parsed.getTime()) || isoDay(parsed) !== value ? undefined : value;
 }
 
-export type ExceptionCheck = { errors: string[]; expired: string[]; activeSecretIds: Set<string> };
+export type ExceptionCheck = {
+  errors: string[];
+  expired: string[];
+  activeSecretIds: Set<string>;
+  activeVulnerabilityIds: Set<string>;
+};
 
 /**
  * Checks the exceptions file: each entry names what it covers (`id`), why the risk is accepted
@@ -219,7 +225,12 @@ export type ExceptionCheck = { errors: string[]; expired: string[]; activeSecret
  * MAX_EXCEPTION_DAYS after `today`). Expired entries are listed separately.
  */
 export function checkExceptions(text: string, today: string): ExceptionCheck {
-  const result: ExceptionCheck = { errors: [], expired: [], activeSecretIds: new Set() };
+  const result: ExceptionCheck = {
+    errors: [],
+    expired: [],
+    activeSecretIds: new Set(),
+    activeVulnerabilityIds: new Set(),
+  };
   let parsed: unknown;
   try {
     parsed = Bun.YAML.parse(text);
@@ -269,12 +280,20 @@ export function checkExceptions(text: string, today: string): ExceptionCheck {
         result.expired.push(
           `${label}: expired on ${expiry}; fix the finding, or renew it with a new statement`,
         );
-      } else if (kind === 'secrets' && result.errors.length === before) {
-        result.activeSecretIds.add(fields.id as string);
+      } else if (result.errors.length === before) {
+        if (kind === 'secrets') result.activeSecretIds.add(fields.id as string);
+        if (kind === 'vulnerabilities') result.activeVulnerabilityIds.add(fields.id as string);
       }
     });
   }
   return result;
+}
+
+export const PYTHON_REQUIREMENTS = 'services/pension-parser/requirements.txt';
+
+/** pip-audit has no exceptions file of its own, so each active exception is passed to it. */
+export function pipAuditArgs(accepted: ReadonlySet<string>): string[] {
+  return ['-r', PYTHON_REQUIREMENTS, ...[...accepted].flatMap((id) => ['--ignore-vuln', id])];
 }
 
 // ── Command line ──────────────────────────────────────────────────────────────────────────────
@@ -443,7 +462,7 @@ function scanSecrets(
 }
 
 const USAGE =
-  'Usage: security-scan.ts image <image> | config | secrets [<rev-range>] | exceptions [--strict]';
+  'Usage: security-scan.ts image <image> | config | secrets [<rev-range>] | python | exceptions [--strict]';
 
 function printExceptionProblems(check: ExceptionCheck, strict: boolean): void {
   for (const error of check.errors) console.error(`${EXCEPTIONS_FILE}: ${error}`);
@@ -484,6 +503,13 @@ function main(argv: string[]): number {
     return failed ? 1 : 0;
   }
   if (check.errors.length > 0) return 1;
+  if (mode === 'python') {
+    const audit = spawnSync('pip-audit', pipAuditArgs(check.activeVulnerabilityIds), {
+      cwd: ROOT,
+      stdio: 'inherit',
+    });
+    return audit.status ?? 1;
+  }
 
   const work = mkdtempSync(join(tmpdir(), 'quro-security-scan-'));
   try {

@@ -1,7 +1,8 @@
 # Accepted security scan findings: the only place a finding that would fail a scan can be
 # accepted. The scans and their gate are in scripts/lib/security-scan.ts; the process is in
-# SECURITY.md ("How findings are handled"). Trivy reads this file as its ignore file; secret
-# exceptions name a gitleaks fingerprint (shown in the scan report).
+# SECURITY.md ("How findings are handled"). Trivy reads this file as its ignore file, pip-audit
+# is passed the active ids, and secret exceptions name a gitleaks fingerprint (shown in the scan
+# report).
 #
 # Every entry needs:
 #   id          what it covers: a CVE or GHSA id, a Trivy check id (DS-0002), a Trivy secret rule
@@ -26,6 +27,15 @@ vulnerabilities:
       a fix.
     owner: Pieter-OHearn
     expired_at: 2026-11-30
+  - id: CVE-2026-137940
+    purls:
+      - pkg:pypi/pillow
+    statement: >-
+      Pillow ImageMath integer division or modulo by -1 can crash the process. The fix is merged
+      upstream and not yet released (13.1.0 is scheduled for 2027-01-02). The optional parser does
+      not use ImageMath. Remove when the parser is on Pillow 13.1.0.
+    owner: Pieter-OHearn
+    expired_at: 2027-01-08
 
 misconfigurations: []
 

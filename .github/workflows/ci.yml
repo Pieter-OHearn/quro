@@ -383,7 +383,7 @@ jobs:
       - name: Install pip-audit
         run: pip install pip-audit
       - name: Python security audit
-        run: pip-audit -r services/pension-parser/requirements.txt
+        run: bun run check:security:python
 
   # Vulnerabilities and secrets in the images built from this commit, scanned with the pinned Trivy
   # image (scripts/lib/security-scan.ts). A critical vulnerability or any secret fails the job; high
