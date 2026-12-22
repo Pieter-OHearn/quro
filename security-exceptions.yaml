@@ -16,17 +16,6 @@
 # never accepted: revoke it, then remove it from the history or record why that is not needed.
 
 vulnerabilities:
-  # Optional statement-import parser image, built from source and not published; scanned weekly.
-  - id: CVE-2026-6653
-    purls:
-      - pkg:deb/debian/libxml2
-    statement: >-
-      libxml2 denial of service on crafted XML, pulled in through libarchive for Tesseract. Debian
-      has no fixed package yet. The parser image is optional, not published and reachable only
-      from the import worker on its own network; it reads PDFs, not XML. Remove when Debian ships
-      a fix.
-    owner: Pieter-OHearn
-    expired_at: 2026-11-30
   - id: CVE-2026-137940
     purls:
       - pkg:pypi/pillow
